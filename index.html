@@ -1228,11 +1228,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (BAND.length && navigator.onLine !== false) enviarBandeja(); }, 60000);
 // número rojo en el botón del menú: facturas por recibir en mi tienda
 async function contarRecep(){
-  const puede = YO && rolYO() && LS.get('recSinAcceso', null) !== YO.usuario;
-  $('btnRecep').style.display = puede ? 'flex' : 'none';
-  if (!puede) return;
+  if (!YO || !rolYO()){ $('btnRecep').style.display = 'none'; return; }
+  // si antes no tuvo acceso, se oculta pero se vuelve a revisar (por si ya le asignaron tienda o perfil)
+  $('btnRecep').style.display = LS.get('recSinAcceso', null) === YO.usuario ? 'none' : 'flex';
   enviarBandeja();
   try { if (!REC || !REC.token) await recEntrar();
+    $('btnRecep').style.display = 'flex';
     const n = (await recApi('/api/pendientes?tienda=' + encodeURIComponent(tiendaRec()))).length;
     ponCnt($('cntRecep'), n);
   } catch(e){ $('cntRecep').style.display = 'none'; }
